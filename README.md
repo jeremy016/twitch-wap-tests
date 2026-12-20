@@ -28,8 +28,11 @@ Requirements: Python 3.10+ and Google Chrome. Selenium Manager downloads the mat
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest
+python -m pytest                   # Pixel 7 emulation (default)
+python -m pytest --device iphone_14
 ```
+
+`python -m pytest` runs the pytest installed in `.venv`. A bare `pytest` can pick up another installation first (for example Conda's base environment) and fail with `No module named 'selenium'`.
 
 The screenshot is saved to `artifacts/screenshots/` and an HTML report to `artifacts/report.html`.
 
