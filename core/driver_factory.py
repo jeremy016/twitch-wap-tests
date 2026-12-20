@@ -32,6 +32,8 @@ def build_chrome_options(settings: Settings) -> Options:
     options.add_argument("--disable-notifications")
     options.add_argument("--no-first-run")
     options.add_argument("--no-default-browser-check")
+    # Network events go to the performance log, so the test can read why a search came back empty.
+    options.set_capability("goog:loggingPrefs", {"performance": "ALL"})
     return options
 
 

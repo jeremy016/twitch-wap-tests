@@ -1,0 +1,7 @@
+Twitch GraphQL response to the search request from the Selenium-driven browser
+(captured from Chrome's performance log by core/network_log.py, 20 Dec 2026, 14:37 Taiwan time,
+iPhone 14 emulation; the response was cut at 300 characters in the test log):
+
+[{"errors":[{"message":"failed integrity check","path":["searchFor"],"extensions":{"code":"IntegrityCheckFailed"}}],"data":{"searchFor":null},"extensions":{"challenge":{"type":"integrity"},"durationMilliseconds":9,"requestID":"01MA92PB2X2JDKBTKJMPECWGK4","operationName":"SearchResultsPage_SearchResu...
+
+The same search in Chrome on a physical Android phone returned results: see phone_chrome_search.png.
