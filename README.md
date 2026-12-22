@@ -28,8 +28,10 @@ Requirements: Python 3.10+ and Google Chrome. Selenium Manager downloads the mat
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest                   # Pixel 7 emulation (default)
+python -m pytest                   # unit tests + the Twitch flow, Pixel 7 emulation (default)
 python -m pytest --device iphone_14
+python -m pytest -m wap            # only the Twitch flow against the live site
+python -m pytest -m unit           # only the framework's unit tests (offline, about 20 s)
 ```
 
 `python -m pytest` runs the pytest installed in `.venv`. A bare `pytest` can pick up another installation first (for example Conda's base environment) and fail with `No module named 'selenium'`.
@@ -48,6 +50,19 @@ The screenshot is saved to `artifacts/screenshots/` and an HTML report to `artif
 | `--reruns 1` (pytest-rerunfailures) | | off |
 
 The device profiles use fixed user-agent strings so the served site does not change from one machine to the next. The Pixel 7 string names `Chrome/131`, while the browser that runs is the local Chrome (159 in the recorded runs), so the user agent and the engine version differ. Both profiles passed against the live site on 20 December 2026. The iPhone profile sends no client hints, as Safari sends none.
+
+### Unit tests
+
+The framework's own logic has its own tests in `tests/unit/` (63 tests). They never contact Twitch: a small HTTP server on `127.0.0.1` serves hand-written pages that copy the parts of m.twitch.tv the framework relies on, and one headless Chrome, built by the same `create_driver`, loads them. They cover:
+
+- **Stream cards** (`StreamList`): which links count as channels, live detection ("6.6K viewers" and a "Live" badge count, "Last live 3 days ago" does not), and the choice order (live and in view, then live, then in view).
+- **Pop-ups** (`PopupHandler`): known pop-ups are closed and reported, hidden or unknown buttons such as "Close this stream" are left alone, a covered button is clicked through JavaScript.
+- **Search fallback** (`SearchPage.search`): results stay on the search page; an empty result fails unless a failed integrity check was detected; a timeout fails even then.
+- **Integrity-check detection** (`core/network_log.py`), with a fake driver feeding performance-log entries.
+- **Pages**: the mobile-site check, header icon versus Browse, scrolling the page or its list container, selecting a streamer, and waiting for a real `<video>` (fed by a canvas) to play, including a pop-up that blocks playback.
+- **Configuration**: device profiles, environment and command-line overrides, Chrome options, and that automation is not hidden from the site.
+
+They run on every push and pull request (`.github/workflows/unit.yml`), together with `ruff`.
 
 ## Project structure
 
@@ -74,12 +89,15 @@ The device profiles use fixed user-agent strings so the served site does not cha
 │   ├── phone_chrome_search.png  # the same search in Chrome on a real phone, for comparison
 │   └── search_integrity_check.txt  # Twitch's response to the automated search
 ├── tests/
-│   └── test_search_streamer.py
+│   ├── test_search_streamer.py   # the WAP flow against the live site
+│   └── unit/                 # the framework's own tests, offline (local pages, headless Chrome)
 ├── conftest.py              # fixtures, CLI options, screenshot on failure
 ├── pytest.ini
 ├── requirements.txt
 ├── pyproject.toml           # ruff lint settings
-└── .github/workflows/tests.yml   # headless run, triggered manually
+└── .github/workflows/
+    ├── tests.yml            # the live-site flow, headless, triggered manually
+    └── unit.yml             # unit tests and ruff on every push and pull request
 ```
 
 ## Design decisions
@@ -116,7 +134,7 @@ Observed in the runs on 20 December 2026 (Chrome 159 on macOS, Pixel 7 emulation
 - **Language.** Without the `intl.accept_languages` preference, Chrome on macOS sent the system language and Twitch answered in Traditional Chinese.
 - **Viewport check.** While the home page is still rendering, `window.innerWidth` can be wider than the device, so the mobile check uses `screen.width`, the emulated device width. Under emulation that width always matches the profile, so the deciding part of the check is the `m.twitch.tv` host; the width check guards against a profile that was not applied.
 - Twitch is a live site: results and streamers change minute to minute, so the test picks a live streamer in view after scrolling instead of a fixed one. `--reruns 1` absorbs one-off network hiccups.
-- The GitHub Actions workflow is manual-only, because the live site may block traffic from CI runners. It has not been run in CI yet.
+- The live-site workflow (`tests.yml`) is manual-only, because the live site may block traffic from CI runners. It has not been run in CI yet. The unit tests do not depend on Twitch and run on every push (`unit.yml`).
 
 ## Possible next steps
 

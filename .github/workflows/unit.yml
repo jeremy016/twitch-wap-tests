@@ -1,0 +1,25 @@
+name: Unit tests
+
+# The framework's own tests: local pages in headless Chrome, no traffic to Twitch,
+# so they can run on every push and pull request.
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: browser-actions/setup-chrome@v1
+      - run: pip install -r requirements.txt ruff
+      - run: ruff check . && ruff format --check .
+      - run: python -m pytest -m unit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-report
+          path: artifacts/report.html
