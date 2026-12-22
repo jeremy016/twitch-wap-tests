@@ -1,0 +1,19 @@
+Experiment, 22 December 2026: Selenium driving the Chrome app on a physical phone (no emulation).
+
+Device: Google Pixel 5, Android 12, Chrome 159.0.8154.58
+Driver: ChromeDriver 159 in Android mode (experimental option androidPackage = com.android.chrome)
+Automation not hidden: navigator.webdriver = true; no Chrome flags or user agent changed.
+Flow: the framework's own page objects (HomePage -> Browse -> SearchPage.search("StarCraft II")).
+
+Console output of the run (log lines are cut at 300 characters by core/network_log.py):
+
+18:09:05 INFO    pages.home_page: Opening https://m.twitch.tv
+18:09:17 INFO    pages.home_page: No header search icon; tapping the magnifier in the bottom navigation (Browse)
+18:09:18 INFO    pages.search_page: Searching for 'StarCraft II'
+18:09:19 INFO    components.popup_handler: Dismissed pop-up: sign-up / app prompt
+18:09:25 INFO    core.network_log: GraphQL response 24622.293 reports a failed integrity check: [{"errors":[{"message":"failed integrity check","path":["searchFor"],"extensions":{"code":"IntegrityCheckFailed"}}],"data":{"searchFor":null},"extensions":{"challenge":{"type":"integrity"},"durationMilliseconds":5,"requestID":"01MAEKM6B64VWTVGT6QQ9HT3AD","operationName":"SearchResultsPage_SearchResu
+webdriver flag: True
+UA: Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36
+RESULT: empty search: Twitch showed 'Please try a different keyword' | integrity check failed: True
+
+Screenshot of the phone after the search: real_phone_selenium_search.png
