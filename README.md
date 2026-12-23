@@ -53,7 +53,7 @@ The device profiles use fixed user-agent strings so the served site does not cha
 
 ### Unit tests
 
-The framework's own logic has its own tests in `tests/unit/` (63 tests). They never contact Twitch: a small HTTP server on `127.0.0.1` serves hand-written pages that copy the parts of m.twitch.tv the framework relies on, and one headless Chrome, built by the same `create_driver`, loads them. They cover:
+The framework's own logic has its own tests in `tests/unit/` (63 tests). They never contact Twitch: a small HTTP server on `127.0.0.1` serves hand-written pages that mimic the parts of m.twitch.tv the framework relies on (the search results page is modelled on what a phone shows, since an automated browser never receives real results), and one headless Chrome, built by the same `create_driver`, loads them. They cover:
 
 - **Stream cards** (`StreamList`): which links count as channels, live detection ("6.6K viewers" and a "Live" badge count, "Last live 3 days ago" does not), and the choice order (live and in view, then live, then in view).
 - **Pop-ups** (`PopupHandler`): known pop-ups are closed and reported, hidden or unknown buttons such as "Close this stream" are left alone, a covered button is clicked through JavaScript.
